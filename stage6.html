@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>第六關：林榮火車公園｜林榮國小防災定向越野</title>
+<link rel="stylesheet" href="common.css" />
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="container">
+  <div class="card">
+    <div class="stage-banner" id="stageBanner"></div>
+    <div id="stageBody"></div>
+  </div>
+</main>
+<script src="common.js"></script>
+<script>
+initTopbar('第 6 關 / 共 8 關', '第六關：林榮火車公園', '🚂');
+
+const BACKPACK_ITEMS = [
+  { id: "water", name: "飲用水（3天份）", weight: 1.5, req: true, desc: "災害時可能停水，每人每天需要飲用水，維持身體水分非常重要！", svg: `<svg viewBox="0 0 64 64"><rect x="22" y="10" width="20" height="8" rx="3" fill="#0284C7"/><rect x="18" y="18" width="28" height="38" rx="8" fill="#38BDF8" stroke="#0369A1" stroke-width="3"/><rect x="21" y="28" width="22" height="14" fill="#E0F2FE"/><path d="M26 35h12" stroke="#0284C7" stroke-width="3" stroke-linecap="round"/></svg>` },
+  { id: "food", name: "乾糧餅乾", weight: 0.8, req: true, desc: "不需要加熱就能直接吃，可以補充三天份的體力與熱量。", svg: `<svg viewBox="0 0 64 64"><rect x="12" y="16" width="40" height="32" rx="8" fill="#F59E0B" stroke="#B45309" stroke-width="3"/><circle cx="24" cy="28" r="3" fill="#92400E"/><circle cx="38" cy="26" r="3" fill="#92400E"/><circle cx="32" cy="38" r="3" fill="#92400E"/><circle cx="44" cy="37" r="2.5" fill="#92400E"/></svg>` },
+  { id: "light", name: "手電筒與電池", weight: 0.4, req: true, desc: "地震或颱風容易停電，黑暗中需要手電筒照明才能安全移動。", svg: `<svg viewBox="0 0 64 64"><rect x="10" y="24" width="32" height="16" rx="4" fill="#475569"/><polygon points="42,20 56,14 56,50 42,44" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/><rect x="22" y="28" width="8" height="8" rx="2" fill="#EF4444"/></svg>` },
+  { id: "whistle", name: "哨子", weight: 0.1, req: true, desc: "萬一受困時，吹哨子比大聲喊叫更省力，也更容易讓救難人員聽見！", svg: `<svg viewBox="0 0 64 64"><circle cx="26" cy="36" r="14" fill="#EF4444" stroke="#991B1B" stroke-width="3"/><rect x="34" y="24" width="20" height="12" rx="4" fill="#EF4444" stroke="#991B1B" stroke-width="3"/><circle cx="26" cy="36" r="5" fill="#FCA5A5"/></svg>` },
+  { id: "med", name: "簡易急救箱", weight: 0.6, req: true, desc: "裡面有紗布、優碘、OK繃與個人常備藥，可處理小擦傷。", svg: `<svg viewBox="0 0 64 64"><rect x="10" y="18" width="44" height="34" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/><path d="M24 18v-5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5" fill="none" stroke="#DC2626" stroke-width="3"/><rect x="28" y="25" width="8" height="20" rx="2" fill="#DC2626"/><rect x="22" y="31" width="20" height="8" rx="2" fill="#DC2626"/></svg>` },
+  { id: "clothes", name: "保暖衣物雨衣", weight: 0.8, req: true, desc: "防風、防雨又保暖，避免在戶外避難時淋濕失溫。", svg: `<svg viewBox="0 0 64 64"><path d="M22 14 L42 14 L54 26 L46 34 L42 28 L42 52 L22 52 L22 28 L18 34 L10 26 Z" fill="#10B981" stroke="#047857" stroke-width="3"/></svg>` },
+  { id: "idcash", name: "證件影本現金", weight: 0.2, req: true, desc: "停電時無法刷卡領錢，準備少量現金與健保卡影本能確認身分。", svg: `<svg viewBox="0 0 64 64"><rect x="10" y="18" width="44" height="28" rx="5" fill="#FDE68A" stroke="#D97706" stroke-width="3"/><circle cx="22" cy="32" r="6" fill="#F59E0B"/><path d="M33 27h14M33 35h10" stroke="#92400E" stroke-width="3" stroke-linecap="round"/></svg>` },
+  { id: "mask", name: "口罩與濕紙巾", weight: 0.2, req: false, desc: "避難所人多時保護呼吸道，也能保持手部清潔（實用加分好物）。", svg: `<svg viewBox="0 0 64 64"><rect x="16" y="22" width="32" height="22" rx="6" fill="#BAE6FD" stroke="#0284C7" stroke-width="3"/><path d="M16 26c-6 0-6 14 0 14M48 26c6 0 6 14 0 14" fill="none" stroke="#0284C7" stroke-width="2.5"/></svg>` },
+  { id: "console", name: "電動遊戲機", weight: 0.9, req: false, desc: "避難時電力珍貴，遊戲機無法幫助求生，還會增加背包重量喔！", svg: `<svg viewBox="0 0 64 64"><rect x="10" y="20" width="44" height="26" rx="10" fill="#6366F1" stroke="#3730A3" stroke-width="3"/><circle cx="22" cy="33" r="4" fill="#E0E7FF"/><circle cx="42" cy="30" r="2.5" fill="#FDE047"/><circle cx="46" cy="35" r="2.5" fill="#4ADE80"/></svg>` },
+  { id: "plush", name: "大玩偶", weight: 1.2, req: false, desc: "體積太大又佔空間，會讓真正重要的急救物資裝不下。", svg: `<svg viewBox="0 0 64 64"><circle cx="22" cy="20" r="7" fill="#D97706"/><circle cx="42" cy="20" r="7" fill="#D97706"/><circle cx="32" cy="34" r="16" fill="#F59E0B" stroke="#92400E" stroke-width="3"/><circle cx="27" cy="31" r="2.5" fill="#1F2937"/><circle cx="37" cy="31" r="2.5" fill="#1F2937"/><ellipse cx="32" cy="38" rx="5" ry="3.5" fill="#FEF3C7"/></svg>` },
+  { id: "comic", name: "整套漫畫書", weight: 1.8, req: false, desc: "非常重！緊急逃生時背太重會跑不動喔！", svg: `<svg viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="4" fill="#FB7185" stroke="#BE123C" stroke-width="3"/><rect x="20" y="20" width="24" height="12" fill="#FFF1F2"/><path d="M22 39h20" stroke="#FFF1F2" stroke-width="3"/></svg>` }
+];
+const MAX_WEIGHT = 5.0;
+let p = { q1: false, q2: false };
+let bpSelected = [];
+let bpInfo = "點擊任何物品上的「用途」，就可以查看它為什麼重要喔！";
+
+function bpShowInfo(id) {
+  const it = BACKPACK_ITEMS.find(x => x.id === id);
+  if (it) { bpInfo = `${it.name}（${it.weight}kg）：${it.desc}`; playTone("click"); document.getElementById("bpInfo").innerHTML = "💡 " + z(bpInfo); }
+}
+function bpToggle(id) {
+  const idx = bpSelected.indexOf(id);
+  if (idx >= 0) bpSelected.splice(idx, 1); else bpSelected.push(id);
+  playTone("click"); render();
+}
+function bpVerify() {
+  const fb = document.getElementById("bp_fb");
+  const chosenObjs = BACKPACK_ITEMS.filter(it => bpSelected.includes(it.id));
+  const totalWt = Math.round(chosenObjs.reduce((s, it) => s + it.weight, 0) * 10) / 10;
+  const missing = BACKPACK_ITEMS.filter(it => it.req && !bpSelected.includes(it.id));
+  if (totalWt > MAX_WEIGHT) { playTone("err"); fb.className = "feedback err show"; fb.innerHTML = z("背包超重了！請把玩偶、漫畫書或遊戲機等非必備物品拿出來喔。"); return; }
+  if (missing.length > 0) { playTone("err"); fb.className = "feedback err show"; fb.innerHTML = z(`還缺少 ${missing.length} 項必備物資：${missing.map(m => m.name).join("、")}。`); return; }
+  p.q2 = true; playTone("win"); render();
+}
+
+function render() {
+  const done = p.q1 && p.q2;
+  const chosenObjs = BACKPACK_ITEMS.filter(it => bpSelected.includes(it.id));
+  const totalWt = Math.round(chosenObjs.reduce((s, it) => s + it.weight, 0) * 10) / 10;
+  const overWeight = totalWt > MAX_WEIGHT;
+  const reqItems = BACKPACK_ITEMS.filter(it => it.req);
+  const missingReq = reqItems.filter(it => !bpSelected.includes(it.id));
+  const pct = Math.min(100, (totalWt / MAX_WEIGHT) * 100);
+
+  let q2Html = !p.q1 ? "" : `
+    <div class="q-box">
+      <div class="q-label">🎒 ${z("任務二・3天份緊急避難包大挑戰")}</div>
+      <p class="q-text">${z("你是防災小特搜隊員！請在 5.0 公斤的背包重量限制內，挑選出全部 7 項必備物資放入緊急避難包。")}</p>
+      <div class="info-toast" id="bpInfo">💡 ${z(bpInfo)}</div>
+      <div class="bp-grid">
+        <div class="bp-panel">
+          <h4>📦 ${z("左側：物資選擇區")}</h4>
+          <div class="item-grid">
+            ${BACKPACK_ITEMS.map(it => {
+              const inBag = bpSelected.includes(it.id);
+              return `
+                <div class="item-card ${inBag ? "in-bag" : ""}">
+                  <div class="svg-wrap">${it.svg}</div>
+                  <div class="item-name">${z(it.name)}</div>
+                  <div class="item-wt">${it.weight.toFixed(1)} kg</div>
+                  <div class="item-actions">
+                    <button class="mini-btn" onclick="bpShowInfo('${it.id}')">${z("用途")}</button>
+                    ${!p.q2 ? (inBag
+                      ? `<button class="mini-btn rem" onclick="bpToggle('${it.id}')">${z("取出")}</button>`
+                      : `<button class="mini-btn add" onclick="bpToggle('${it.id}')">${z("放入")}</button>`)
+                      : (inBag ? `<span style="font-size:0.78rem; color:#166534; font-weight:800;">✓已裝</span>` : "")}
+                  </div>
+                </div>`;
+            }).join("")}
+          </div>
+        </div>
+        <div class="bp-panel">
+          <h4>🎒 ${z("右側：緊急避難包區")}</h4>
+          <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.98rem;">
+            <span>${z("目前總重量")}：${totalWt.toFixed(1)} kg</span>
+            <span style="color:${overWeight ? "#DC2626" : "#166534"};">${z("上限")} ${MAX_WEIGHT.toFixed(1)} kg</span>
+          </div>
+          <div class="wt-bar-wrap"><div class="wt-bar-fill ${overWeight ? "over" : ""}" style="width:${pct}%;"></div></div>
+          ${overWeight ? `<div style="color:#DC2626; font-weight:800; font-size:0.9rem; margin-bottom:8px;">⚠️ ${z("太重了！請取出不需要的物品。")}</div>` : ""}
+          <div style="font-weight:800; font-size:0.92rem; margin-top:8px;">${z("已選擇物資")}（${chosenObjs.length}）：</div>
+          <div class="checklist-tags" style="margin-bottom:10px;">
+            ${chosenObjs.length === 0 ? `<span style="color:#9CA3AF; font-size:0.88rem;">${z("背包目前空空的")}</span>` : chosenObjs.map(it => `<span class="req-tag got">${it.name} (${it.weight}kg)</span>`).join("")}
+          </div>
+          <div style="font-weight:800; font-size:0.92rem;">${z("必備物資檢查表")}（${z("尚未準備")}：${missingReq.length}）：</div>
+          <div class="checklist-tags">
+            ${reqItems.map(it => { const got = bpSelected.includes(it.id); return `<span class="req-tag ${got ? "got" : ""}">${got ? "✓" : "○"} ${it.name}</span>`; }).join("")}
+          </div>
+          ${!p.q2 ? `<div style="margin-top:14px;"><button class="btn btn-primary" style="width:100%;" onclick="bpVerify()">${z("檢查避難包是否完成")}</button></div>`
+            : `<div class="celebrate-banner">🎉 <strong>${z("太棒了！你的 3 天份緊急避難包既齊全又沒有超重！")}</strong></div>`}
+          <div class="feedback" id="bp_fb"></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("stageBody").innerHTML =
+    renderSingle("q1", p.q1, "任務一・社區集結據點（單選）",
+      "如果颱風導致公路崩塌了，林榮火車公園可以為社區做什麼？",
+      ["用火車載送物資", "當作商店，讓居民購買生活用品。", "讓災民搭火車離開", "作為社區開闊空間與集結據點"], 3,
+      "林榮火車公園擁有寬廣空地，災害發生時可作為社區開闊空間與安全集結據點。",
+      () => { p.q1 = true; render(); }) +
+    q2Html +
+    (done ? renderNextClue("往西南方前進，會看一個土樓形狀的建築。請繞過建築物，到建築物正前方，找尋下一個檢查點並完成打卡。", "第七關") : "");
+}
+render();
+
+</script>
+</body>
+</html>

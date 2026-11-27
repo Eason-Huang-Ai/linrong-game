@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>教師專區：8 關獨立 QR Code 產生與列印</title>
+<link rel="stylesheet" href="common.css" />
+<style>
+  .qr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+    gap: 18px;
+    margin-top: 20px;
+  }
+  .qr-card {
+    background: #fff;
+    border: 3px solid var(--primary);
+    border-radius: 20px;
+    padding: 20px 16px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .qr-card h3 { margin: 6px 0 4px; color: var(--primary-dark); font-size: 1.25rem; }
+  .qr-card .qr-sub { font-size: 0.92rem; color: var(--muted); margin-bottom: 12px; }
+  .qr-box {
+    width: 200px; height: 200px; margin: 0 auto 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff; padding: 8px; border: 2px dashed var(--accent); border-radius: 14px;
+  }
+  .qr-box img { width: 100%; height: 100%; display: block; }
+  .qr-url {
+    font-size: 0.78rem; color: #475569; word-break: break-all;
+    background: #F8FAFC; padding: 6px 8px; border-radius: 8px; margin-top: 8px;
+  }
+  .qr-link {
+    display: inline-block; margin-top: 8px; font-size: 0.88rem;
+    font-weight: 700; color: var(--sky); text-decoration: none;
+  }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #fff !important; padding: 0 !important; }
+    .container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    .qr-grid { display: block !important; }
+    .qr-card {
+      page-break-after: always;
+      border: 6px solid #2D7D5F !important;
+      padding: 40px 28px !important;
+      margin: 0 auto !important;
+      max-width: 640px !important;
+      box-shadow: none !important;
+    }
+    .qr-card h3 { font-size: 2.3rem !important; }
+    .qr-card .qr-sub { font-size: 1.35rem !important; }
+    .qr-box { width: 320px !important; height: 320px !important; }
+    .qr-link { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card no-print">
+    <h2 style="margin:0 0 8px; color:var(--primary-dark);">🖨️ 林榮國小防災定向越野・8 關 QR Code 產生器</h2>
+    <p style="margin:0 0 14px; color:#475569;">
+      將整個資料夾拖曳上傳至 <strong>Netlify Drop</strong>（<code>app.netlify.com/drop</code>）或學校網頁空間後，打開這個頁面就會自動偵測網址並產生 8 個獨立關卡（含起點）的 QR Code。
+    </p>
+    <div class="input-row" style="margin-bottom:12px;">
+      <input class="text-input" id="baseUrlInput" type="text" placeholder="例如：https://linrong-game.netlify.app" />
+      <button class="btn btn-primary" onclick="generateAll()">產生 QR Code</button>
+      <button class="btn btn-accent" onclick="window.print()">🖨️ 列印全部關卡海報</button>
+    </div>
+    <div id="warnLocal" style="display:none; background:#FEF3C7; border:1px solid #F59E0B; color:#92400E; padding:10px 14px; border-radius:12px; font-size:0.92rem; font-weight:700;">
+      ⚠️ 目前是在本機電腦開啟檔案。請先將整個資料夾上傳到免費網頁空間（如 Netlify Drop），取得 <code>https://...</code> 網址並貼到上方欄位，產生的 QR Code 學生平板才能掃描連上喔！
+    </div>
+  </div>
+
+  <div class="qr-grid" id="qrGrid"></div>
+</div>
+
+<script>
+const PAGES = [
+  { file: "index.html", icon: "🚩", title: "起點：林榮國小出發", sub: "掃描查看教學目標與第一關線索" },
+  { file: "stage1.html", icon: "🎾", title: "第一關：網球場", sub: "掃描進入第 1 關闖關作答" },
+  { file: "stage2.html", icon: "❤️", title: "第二關：川堂（AED）", sub: "掃描進入第 2 關闖關作答" },
+  { file: "stage3.html", icon: "🏠", title: "第三關：太魯閣族家屋", sub: "掃描進入第 3 關闖關作答" },
+  { file: "stage4.html", icon: "⛩️", title: "第四關：碧雲寺", sub: "掃描進入第 4 關闖關作答" },
+  { file: "stage5.html", icon: "📏", title: "第五關：水位標尺", sub: "掃描進入第 5 關闖關作答" },
+  { file: "stage6.html", icon: "🚂", title: "第六關：林榮火車公園", sub: "掃描進入第 6 關闖關作答" },
+  { file: "stage7.html", icon: "🏢", title: "第七關：林榮活動中心", sub: "掃描進入第 7 關闖關作答" },
+  { file: "stage8.html", icon: "🌧️", title: "第八關：林榮國小停車場", sub: "掃描進入第 8 關最終闖關" }
+];
+
+function detectBaseUrl() {
+  const href = window.location.href;
+  if (href.startsWith("http://") || href.startsWith("https://")) {
+    return href.substring(0, href.lastIndexOf("/") + 1);
+  }
+  document.getElementById("warnLocal").style.display = "block";
+  return "https://your-site.netlify.app/";
+}
+
+function generateAll() {
+  let base = (document.getElementById("baseUrlInput").value || "").trim();
+  if (!base) base = detectBaseUrl();
+  if (!base.endsWith("/")) base += "/";
+
+  const grid = document.getElementById("qrGrid");
+  grid.innerHTML = PAGES.map(p => {
+    const fullUrl = base + p.file;
+    const qrImg = "https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=8&data=" + encodeURIComponent(fullUrl);
+    return `
+      <div class="qr-card">
+        <div style="font-size:2.6rem;">${p.icon}</div>
+        <h3>${p.title}</h3>
+        <div class="qr-sub">${p.sub}</div>
+        <div class="qr-box">
+          <img src="${qrImg}" alt="${p.title} QR Code" />
+        </div>
+        <div style="font-weight:800; color:#92400E; font-size:0.95rem;">林榮國小防災定向越野闖關</div>
+        <div class="qr-url">${fullUrl}</div>
+        <a class="qr-link" href="${p.file}" target="_blank">🔗 測試開啟此關網頁</a>
+      </div>
+    `;
+  }).join("");
+}
+
+document.getElementById("baseUrlInput").value = detectBaseUrl();
+generateAll();
+</script>
+</body>
+</html>

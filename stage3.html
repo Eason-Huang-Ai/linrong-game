@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>第三關：太魯閣族家屋｜林榮國小防災定向越野</title>
+<link rel="stylesheet" href="common.css" />
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="container">
+  <div class="card">
+    <div class="stage-banner" id="stageBanner"></div>
+    <div id="stageBody"></div>
+  </div>
+</main>
+<script src="common.js"></script>
+<script>
+initTopbar('第 3 關 / 共 8 關', '第三關：太魯閣族家屋', '🏠');
+
+let p = { q1: false, q2: false };
+let order = [];
+const items = ["穩住", "趴下", "掩護"];
+function pick(it) { if (order.length < 3 && !order.includes(it)) { order.push(it); playTone("click"); render(); } }
+function rem(i) { if (!p.q2 && order[i]) { order.splice(i, 1); render(); } }
+function resetSort() { order = []; render(); }
+function checkSort() {
+  const fb = document.getElementById("sort_fb");
+  if (order.length < 3) { playTone("err"); fb.className = "feedback err show"; fb.innerHTML = z("請先把三個步驟都排進去再確認喔！"); return; }
+  if (order.join("") === "趴下掩護穩住") { p.q2 = true; playTone("win"); render(); }
+  else { playTone("err"); fb.className = "feedback err show"; fb.innerHTML = z("順序不太對喔！口訣是先降低身體保護頭頸，再抓住桌腳，請重新排排看！"); }
+}
+function render() {
+  const done = p.q1 && p.q2;
+  if (p.q2) order = ["趴下", "掩護", "穩住"];
+  let q2Html = !p.q1 ? "" : `
+    <div class="q-box">
+      <div class="q-label">🧩 ${z("任務二・地震避難三原則（排序題）")}</div>
+      <p class="q-text">${z("發生地震時，請依序點擊下方按鈕，排出正確的「地震避難三原則」順序：")}</p>
+      <div class="sort-slots cols-3">
+        ${[0,1,2].map(i => `
+          <div class="sort-slot ${order[i] ? "filled" : ""}" onclick="rem(${i})">
+            <div style="font-size:0.8rem; color:#64748B;">第 ${i+1} 步</div>
+            <div style="font-size:1.15rem;">${order[i] ? z(order[i]) : "？"}</div>
+          </div>
+        `).join("")}
+      </div>
+      ${!p.q2 ? `
+        <div class="sort-pool row-mobile">
+          ${items.map(it => `<button class="sort-chip" ${order.includes(it) ? "disabled" : ""} onclick="pick('${it}')">${z(it)}</button>`).join("")}
+        </div>
+        <div class="action-row">
+          <button class="btn btn-primary" onclick="checkSort()">${z("確認順序")}</button>
+          <button class="btn btn-outline" onclick="resetSort()">${z("重新排列")}</button>
+        </div>
+      ` : ""}
+      <div class="feedback ${p.q2 ? "ok show" : ""}" id="sort_fb">
+        ${p.q2 ? `✅ ${z("答對了！正確順序是：趴下 → 掩護 → 穩住！")}<div class="feedback-explain">${z("解析：地震強烈搖晃時，站立不穩且高處物品或燈具容易掉落，奔跑反而容易跌倒或被砸傷。因此應先「就地避難」保護最重要的頭頸部，等搖晃停了再安全離開。")}</div>` : ""}
+      </div>
+    </div>
+  `;
+  document.getElementById("stageBody").innerHTML =
+    renderFillBlank("q1", p.q1, "任務一・在地文化打卡（填空題）",
+      "這棟竹編建築物是哪一個原住民族的傳統建築？",
+      ["太魯閣族", "太魯閣"], "請輸入原住民族名稱...", "提示：是花蓮在地著名的「太〇〇族」（四個字）喔！",
+      () => { p.q1 = true; render(); }) +
+    q2Html +
+    (done ? renderNextClue("拿出指南針／指北針，前往東北方約250公尺，這個地點在校園外面，請注意行徑安全，找到一個有關宗教信仰的建築後完成打卡。", "第四關") : "");
+}
+render();
+
+</script>
+</body>
+</html>

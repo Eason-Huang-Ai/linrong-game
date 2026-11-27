@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>第一關：網球場｜林榮國小防災定向越野</title>
+<link rel="stylesheet" href="common.css" />
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="container">
+  <div class="card">
+    <div class="stage-banner" id="stageBanner"></div>
+    <div id="stageBody"></div>
+  </div>
+</main>
+<script src="common.js"></script>
+<script>
+initTopbar('第 1 關 / 共 8 關', '第一關：網球場', '🎾');
+
+let p = { q1: false, q2: false };
+function render() {
+  const done = p.q1 && p.q2;
+  document.getElementById("stageBody").innerHTML =
+    renderFillBlank("q1", p.q1, "任務一・地點打卡（填空題）",
+      "找到運動場地後，請用三個字輸入你找到的運動場地名稱。",
+      ["網球場"], "請輸入三個字...", "提示：這是打網球的場地，共三個字喔！",
+      () => { p.q1 = true; render(); }) +
+    (p.q1 ? renderSingle("q2", p.q2, "任務二・防災選擇題（單選）",
+      "地震搖晃停止後，小華跟著班級疏散到林榮國小的「第一集結地點」（操場及網球場）。此時他突然想起心愛的手錶還放在教室抽屜裡，他應該怎麼做才正確？",
+      [
+        "趁老師還沒開始點名，趕快跑回教室拿手錶再回來",
+        "請旁邊的同學幫忙佔位子，自己偷偷溜回教室拿取",
+        "先在集結地點蹲下並安靜等待老師點名，絕對不可私自跑回教室",
+        "站在網球場邊緣大聲喊叫，請其他老師幫他回教室拿"
+      ], 2,
+      "地震後常伴隨餘震，教室建築仍有掉落物風險；學生抵達空曠的操場及網球場後，務必蹲下、保持安靜等待點名，確認全員安全。",
+      () => { p.q2 = true; playTone("win"); render(); }
+    ) : "") +
+    (done ? renderNextClue("背對司令台，東北方移動約25公尺，找到校園AED電擊器並完成打卡。", "第二關") : "");
+}
+render();
+
+</script>
+</body>
+</html>

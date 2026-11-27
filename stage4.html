@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>第四關：碧雲寺｜林榮國小防災定向越野</title>
+<link rel="stylesheet" href="common.css" />
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="container">
+  <div class="card">
+    <div class="stage-banner" id="stageBanner"></div>
+    <div id="stageBody"></div>
+  </div>
+</main>
+<script src="common.js"></script>
+<script>
+initTopbar('第 4 關 / 共 8 關', '第四關：碧雲寺', '⛩️');
+
+let p = { q1: false, q2: false };
+function render() {
+  const done = p.q1 && p.q2;
+  document.getElementById("stageBody").innerHTML =
+    renderSingle("q1", p.q1, "任務一・社區防災空間（單選）",
+      "碧雲寺的哪個空間適合作為社區臨時防災指揮中心？",
+      ["洗手台旁邊", "釋迦摩尼佛旁邊", "外面香爐旁空地", "建築物裡面"], 2,
+      "外面香爐旁空地視野開闊、遠離建物掉落物，最適合作為社區臨時防災指揮中心。",
+      () => { p.q1 = true; render(); }) +
+    (p.q1 ? renderSingle("q2", p.q2, "任務二・土石流避難（單選）",
+      "在花蓮山區遇到豪雨時，如果聽到山谷傳來轟隆聲，或看到溪水突然變濁、水量驟減，甚至聞到濃厚的泥土腥味，代表土石流可能快發生了。這時應該怎麼做才安全？",
+      [
+        "順著河谷往下游跑，趕快離開山區。",
+        "立刻往溪流兩側的高處撤離，遠離河谷與邊坡。",
+        "留在溪邊觀察水位變化，等土石流流過再走。",
+        "躲在山谷底下的大石頭旁邊避雨。"
+      ], 1,
+      "山谷轟隆巨響、溪水突然變濁或水量驟減、泥土腥味都是土石流的前兆。土石流會沿著河谷與溪溝快速往下衝，因此絕對不能順著河谷跑或停留在溪谷、大石旁，應立刻往「溪流兩側高處」撤離。",
+      () => { p.q2 = true; playTone("win"); render(); }
+    ) : "") +
+    (done ? renderNextClue("請回到學校大門，並從學校大門沿著西南方的道路走90公尺，找到一個有標示水位的地方，路上請注意安全。", "第五關") : "");
+}
+render();
+
+</script>
+</body>
+</html>

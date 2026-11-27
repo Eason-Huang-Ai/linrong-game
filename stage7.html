@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>第七關：林榮活動中心｜林榮國小防災定向越野</title>
+<link rel="stylesheet" href="common.css" />
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="container">
+  <div class="card">
+    <div class="stage-banner" id="stageBanner"></div>
+    <div id="stageBody"></div>
+  </div>
+</main>
+<script src="common.js"></script>
+<script>
+initTopbar('第 7 關 / 共 8 關', '第七關：林榮活動中心', '🏢');
+
+let p = { q1: false, q2: false, q3: false };
+let extOrder = [];
+const extData = [
+  { key: "壓", text: "壓：壓下滅火器握把。" },
+  { key: "掃", text: "掃：朝火源根部左右掃射。" },
+  { key: "拉", text: "拉：拉開安全插梢。" },
+  { key: "瞄", text: "瞄：瞄準火源根部。" }
+];
+
+function firePick(idx) {
+  const fb = document.getElementById("fire_fb");
+  if (idx === 2) { p.q2 = true; playTone("win"); render(); }
+  else {
+    playTone("err");
+    const msgs = {
+      0: "不可以！水會導電，潑水可能造成觸電，電線走火不能用水滅火喔！",
+      1: "不可以！直接用手碰電線可能觸電，應該立刻遠離並通知大人！",
+      3: "不可以！靠近火源很危險，應該立刻遠離危險區域！"
+    };
+    fb.className = "feedback err show";
+    fb.innerHTML = "❌ " + z(msgs[idx]);
+  }
+}
+function extPick(k) { if (extOrder.length < 4 && !extOrder.includes(k)) { extOrder.push(k); playTone("click"); render(); } }
+function extRem(i) { if (!p.q3 && extOrder[i]) { extOrder.splice(i, 1); render(); } }
+function extReset() { extOrder = []; render(); }
+function extCheck() {
+  const fb = document.getElementById("ext_fb");
+  if (extOrder.length < 4) { playTone("err"); fb.className = "feedback err show"; fb.innerHTML = z("請先把四個步驟都排完再按確認喔！"); return; }
+  if (extOrder.join("") === "拉瞄壓掃") { p.q3 = true; playTone("win"); render(); }
+  else { playTone("err"); fb.className = "feedback err show"; fb.innerHTML = z("順序還差一點喔！口訣是「拉、瞄、壓、掃」，再試一次吧！"); }
+}
+
+function render() {
+  const done = p.q1 && p.q2 && p.q3;
+  if (p.q3) extOrder = ["拉", "瞄", "壓", "掃"];
+
+  let q2Html = !p.q1 ? "" : `
+    <div class="q-box">
+      <div class="q-label">⚡ ${z("任務二・防災小尖兵：電線走火怎麼辦？")}</div>
+      <p class="q-text">${z("今天你來到林榮活動中心，突然聽見廚房傳來異常聲響，接著發現電線附近冒出火花，疑似發生電線走火！你應該怎麼辦？")}</p>
+      <div class="scene-wrap">
+        <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+          <rect width="600" height="260" fill="#FEFCE8"/>
+          <rect x="0" y="170" width="600" height="90" fill="#E5E7EB"/>
+          <rect x="0" y="165" width="600" height="12" fill="#CBD5E1"/>
+          <path d="M0 55 H600 M0 110 H600 M100 0 V165 M200 0 V165 M300 0 V165 M400 0 V165 M500 0 V165" stroke="#F3E8D2" stroke-width="2"/>
+          <rect x="30" y="20" width="140" height="75" rx="6" fill="#FDE68A" stroke="#D97706" stroke-width="3"/>
+          <line x1="100" y1="20" x2="100" y2="95" stroke="#D97706" stroke-width="3"/>
+          <rect x="380" y="100" width="110" height="68" rx="14" fill="#FFFFFF" stroke="#475569" stroke-width="4"/>
+          <rect x="392" y="90" width="86" height="14" rx="6" fill="#94A3B8" stroke="#475569" stroke-width="3"/>
+          <circle cx="435" cy="136" r="10" fill="#EF4444"/>
+          <rect x="240" y="92" width="44" height="54" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="3"/>
+          <rect x="252" y="104" width="6" height="12" fill="#334155"/><rect x="266" y="104" width="6" height="12" fill="#334155"/>
+          <rect x="252" y="126" width="6" height="12" fill="#334155"/><rect x="266" y="126" width="6" height="12" fill="#334155"/>
+          <path d="M272 132 C310 132, 320 155, 380 148" fill="none" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+          <g opacity="0.72"><circle cx="295" cy="86" r="18" fill="#94A3B8"/><circle cx="315" cy="64" r="22" fill="#CBD5E1"/><circle cx="282" cy="52" r="15" fill="#94A3B8"/></g>
+          <g class="spark-anim">
+            <polygon points="282,126 294,104 302,122 324,114 308,132 326,146 302,140 292,158 286,138 266,142" fill="#FACC15" stroke="#EA580C" stroke-width="3"/>
+            <polygon points="292,128 298,116 304,128 314,132 302,138 294,146 290,136" fill="#EF4444"/>
+          </g>
+          <rect x="18" y="186" width="220" height="44" rx="12" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5"/>
+          <text x="128" y="214" text-anchor="middle" font-size="18" font-weight="800" fill="#991B1B">⚠️ 電線冒出火花與煙霧！</text>
+        </svg>
+      </div>
+      <div class="opt-list">
+        ${["立刻拿水潑向電線","趕快用手拔掉電線","通知大人、遠離火源，並在安全情況下由大人切斷電源","靠近火源查看發生什麼事"].map((opt, idx) => `
+          <button class="opt-btn ${p.q2 && idx === 2 ? "correct" : ""}" ${p.q2 ? "disabled" : ""} onclick="firePick(${idx})">
+            <span class="opt-key">${["A","B","C","D"][idx]}</span><span>${z(opt)}</span>
+          </button>
+        `).join("")}
+      </div>
+      <div class="feedback ${p.q2 ? "ok show" : ""}" id="fire_fb">
+        ${p.q2 ? `
+          <div style="font-size:1.12rem; font-weight:800;">🌟 ${z("答對了！你真是冷靜又聰明的防災小尖兵！")}</div>
+          <div class="feedback-explain">${z("電線走火非常危險！千萬不能潑水或用手碰電線。要立刻通知大人、遠離火源，並由大人在安全情況下切斷電源。如果火勢擴大或出現濃煙，應立即撤離並請大人撥打119。")}</div>
+          <div class="celebrate-banner">🎊 ⭐ ${z("任務成功！你知道如何安全應對電線走火了！")} ⭐ 🎊</div>
+        ` : ""}
+      </div>
+    </div>
+  `;
+
+  let q3Html = !p.q2 ? "" : `
+    <div class="q-box">
+      <div class="q-label">🧯 ${z("任務三・滅火器操作大挑戰")}</div>
+      <p class="q-text">${z("請將乾粉滅火器的四個操作步驟排成正確順序：")}</p>
+      <div class="scene-wrap">
+        <svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="600" height="220" fill="#F8FAFC"/>
+          <rect x="0" y="185" width="600" height="35" fill="#E2E8F0"/>
+          <rect x="85" y="78" width="64" height="112" rx="18" fill="#DC2626" stroke="#991B1B" stroke-width="4"/>
+          <rect x="97" y="112" width="40" height="36" rx="4" fill="#FEF2F2"/>
+          <text x="117" y="135" text-anchor="middle" font-size="13" font-weight="800" fill="#991B1B">乾粉</text>
+          <rect x="106" y="56" width="22" height="22" fill="#334155"/>
+          <path d="M100 52 L148 44 L148 54 L106 60 Z" fill="#1E293B"/>
+          <circle cx="96" cy="60" r="7" fill="none" stroke="#FACC15" stroke-width="3.5"/>
+          <path d="M130 68 C175 68, 170 135, 225 142" fill="none" stroke="#1E293B" stroke-width="9" stroke-linecap="round"/>
+          <g class="${p.q3 ? "sweep-active" : ""}">
+            <polygon points="220,136 250,128 250,156 220,148" fill="#334155"/>
+            ${p.q3 ? `<path d="M252 142 L430 165 L430 130 Z" fill="#E0F2FE" opacity="0.85"/><circle cx="320" cy="148" r="10" fill="#FFFFFF" opacity="0.9"/><circle cx="370" cy="154" r="14" fill="#FFFFFF" opacity="0.85"/><circle cx="415" cy="158" r="16" fill="#FFFFFF" opacity="0.8"/>` : ""}
+          </g>
+          <g transform="translate(455, 110)">
+            <path d="M20 75 C-5 55, 0 20, 22 0 C28 24, 46 15, 44 40 C58 28, 66 55, 46 75 Z" fill="#F97316" opacity="${p.q3 ? "0.45" : "1"}"/>
+            <path d="M24 75 C10 60, 14 38, 28 24 C36 42, 46 46, 40 75 Z" fill="#FACC15" opacity="${p.q3 ? "0.5" : "1"}"/>
+            <ellipse cx="32" cy="76" rx="34" ry="8" fill="#DC2626" opacity="0.35"/>
+          </g>
+          <text x="470" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="#DC2626">❌ 不可瞄火焰上方</text>
+          <text x="455" y="207" text-anchor="middle" font-size="14" font-weight="800" fill="#166534">🎯 瞄準火源根部左右掃射！</text>
+        </svg>
+      </div>
+      <div class="sort-slots cols-4">
+        ${[0,1,2,3].map(i => `
+          <div class="sort-slot ${extOrder[i] ? "filled" : ""}" onclick="extRem(${i})">
+            <div style="font-size:0.8rem; color:#64748B;">第 ${i+1} 步</div>
+            <div style="font-size:1.15rem;">${extOrder[i] ? z(extOrder[i]) : "？"}</div>
+          </div>
+        `).join("")}
+      </div>
+      ${!p.q3 ? `
+        <div class="sort-pool stack-mobile">
+          ${extData.map(it => `<button class="sort-chip" ${extOrder.includes(it.key) ? "disabled" : ""} onclick="extPick('${it.key}')">${z(it.text)}</button>`).join("")}
+        </div>
+        <div class="action-row">
+          <button class="btn btn-primary" onclick="extCheck()">${z("確認滅火步驟")}</button>
+          <button class="btn btn-outline" onclick="extReset()">${z("重新排列")}</button>
+        </div>
+      ` : ""}
+      <div class="feedback ${p.q3 ? "ok show" : ""}" id="ext_fb">
+        ${p.q3 ? `✅ ${z("答對了！滅火器口訣就是「拉、瞄、壓、掃」！")}<div class="feedback-explain">${z("特別記住：噴嘴一定要瞄準「火源根部」左右掃射，千萬不能只瞄火焰上方喔！")}</div>` : ""}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("stageBody").innerHTML =
+    renderSingle("q1", p.q1, "任務一・避難收容處所（單選）",
+      "如果林榮活動中心被選為颱風天的「避難收容處所」，它的主要作用是什麼？",
+      ["提供家裡受災的居民作為臨時住宿與基本物資照顧","讓小朋友在那裡舉辦大型慶生派對","販售各種玩具和電動遊戲機","停放鎮公所所有的垃圾車與公車"], 0,
+      "避難收容處所可在災害發生時，提供受災居民安全的臨時住宿與基本生活物資照顧。",
+      () => { p.q1 = true; render(); }) +
+    q2Html + q3Html +
+    (done ? renderNextClue("恭喜你要到最後一關啦！請從活動中心正門往南方走100公尺，回到林榮國小，請到災害發生時林榮國小的「第二集結地點」，到了之後記得找到檢查點完成打卡哦！", "第八關") : "");
+}
+render();
+
+</script>
+</body>
+</html>

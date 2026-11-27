@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>起點｜林榮國小防災定向越野</title>
+<link rel="stylesheet" href="common.css" />
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="container">
+  <div class="card">
+    <div class="stage-banner" id="stageBanner"></div>
+    <div id="stageBody"></div>
+  </div>
+</main>
+<script src="common.js"></script>
+<script>
+initTopbar('起點站', '林榮國小防災定向越野・出發！', '🚩');
+
+document.getElementById("stageBody").innerHTML = `
+  <div class="q-box">
+    <div class="q-label">🎯 ${z("教學目標")}</div>
+    <ol style="margin:6px 0 0; padding-left:22px; font-size:1.08rem;">
+      <li>${z("學生能認識林榮校園與社區在地場所，並知道其與防災的關聯性。")}</li>
+      <li>${z("學生能利用指北針／指南針找到目的地。")}</li>
+      <li>${z("學生能藉由小組合作完成防災定向任務。")}</li>
+    </ol>
+  </div>
+  <div class="clue-box">
+    <div class="clue-title">🧭 ${z("起點定向線索")}</div>
+    <p class="clue-text">${z("面對司令台，背對教師辦公室往西南方移動約20公尺。")}</p>
+    <div class="scan-note">
+      <span style="font-size:1.6rem;">📷</span>
+      <span>${z("找到第一關地點後，請用平板掃描現場的 QR Code 開始闖關！")}</span>
+    </div>
+  </div>
+  <div style="text-align:right; margin-top:18px;">
+    <a href="qrcode.html" class="btn btn-outline" style="font-size:0.9rem; padding:8px 14px;">⚙️ 老師專用：產生與列印 8 關 QR Code</a>
+  </div>
+`;
+
+</script>
+</body>
+</html>

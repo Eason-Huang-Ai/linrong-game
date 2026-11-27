@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>第五關：水位標尺｜林榮國小防災定向越野</title>
+<link rel="stylesheet" href="common.css" />
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="container">
+  <div class="card">
+    <div class="stage-banner" id="stageBanner"></div>
+    <div id="stageBody"></div>
+  </div>
+</main>
+<script src="common.js"></script>
+<script>
+initTopbar('第 5 關 / 共 8 關', '第五關：水位標尺', '📏');
+
+let p = { q1: false, q2: false };
+let checked = [];
+const multiOpts = [
+  "使用內政部消防署「消防防災e點通」APP 或「全民防災e點通」網站的平安通報與親友協尋相關功能",
+  "改用簡訊或即時通訊軟體（如 LINE 安全通報功能）傳送平安訊息，減少佔用通話線路。",
+  "一直重複撥打電話或撥打 119 要求幫忙轉告家人「我目前很平安」",
+  "撥打已停止服務的「1991報平安留言專線」進行語音留言"
+];
+function toggleOpt(idx) {
+  const pos = checked.indexOf(idx);
+  if (pos >= 0) checked.splice(pos, 1); else checked.push(idx);
+  playTone("click"); render();
+}
+function submitMulti() {
+  const fb = document.getElementById("m_fb");
+  if ([...checked].sort().join(",") === "0,1") { p.q2 = true; playTone("win"); render(); }
+  else {
+    playTone("err");
+    fb.className = "feedback err show";
+    fb.innerHTML = z("再檢查看看喔！119 是救命專線不能用來報平安，1991 專線也已停止服務，請再選一次正確的兩個選項。");
+  }
+}
+function render() {
+  const done = p.q1 && p.q2;
+  if (p.q2) checked = [0, 1];
+  const letters = ["A", "B", "C", "D"];
+  let q2Html = !p.q1 ? "" : `
+    <div class="q-box">
+      <div class="q-label">☑️ ${z("任務二・災後報平安（可複選勾選題）")}</div>
+      <p class="q-text">${z("重大災害發生後，如果災後電話線路壅塞或打不通，想要向家人報平安或查詢親友狀況，下列哪些作法是正確的？（請勾選所有正確答案）")}</p>
+      <div class="opt-list">
+        ${multiOpts.map((opt, idx) => {
+          const isSel = checked.includes(idx);
+          const cls = p.q2 ? (idx < 2 ? "correct" : "") : (isSel ? "selected" : "");
+          return `
+            <button class="opt-btn ${cls}" ${p.q2 ? "disabled" : ""} onclick="toggleOpt(${idx})">
+              <span class="opt-key">${isSel ? "✓" : letters[idx]}</span>
+              <span>${z(opt)}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+      ${!p.q2 ? `<div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitMulti()">${z("確認勾選答案")}</button></div>` : ""}
+      <div class="feedback ${p.q2 ? "ok show" : ""}" id="m_fb">
+        ${p.q2 ? `✅ ${z("答對了！正確答案是 (A) 和 (B)！")}<div class="feedback-explain">${z("災後應善用「消防防災e點通」與簡訊／LINE 安全通報，不要佔用 119 救災專線，1991 留言專線也已經停止服務囉！")}</div>` : ""}
+      </div>
+    </div>
+  `;
+  document.getElementById("stageBody").innerHTML =
+    renderSingle("q1", p.q1, "任務一・水情觀察（單選）",
+      "水圳或河邊設置的「水位標尺」，主要有什麼用途？",
+      ["測量水的溫度", "觀察水的高度變化", "測量水流的寬度", "計算水裡有多少魚"], 1,
+      "水位標尺能幫助居民與防災人員快速觀察水位高度變化，提早發現淹水或暴漲危險。",
+      () => { p.q1 = true; render(); }) +
+    q2Html +
+    (done ? renderNextClue("請先回到學校大門，背對校園往西北方向走130公尺，你會先經過一個土樓形狀的建築，再找找看哪裡有火車？在火車附近有一個「標示地點及距離的白色牌子」，打卡的檢查點就在那裡！", "第六關") : "");
+}
+render();
+
+</script>
+</body>
+</html>

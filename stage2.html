@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>第二關：川堂｜林榮國小防災定向越野</title>
+<link rel="stylesheet" href="common.css" />
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="container">
+  <div class="card">
+    <div class="stage-banner" id="stageBanner"></div>
+    <div id="stageBody"></div>
+  </div>
+</main>
+<script src="common.js"></script>
+<script>
+initTopbar('第 2 關 / 共 8 關', '第二關：川堂（校園 AED）', '❤️');
+
+let p = { q1: false, q2: false };
+function render() {
+  const done = p.q1 && p.q2;
+  document.getElementById("stageBody").innerHTML =
+    renderSingle("q1", p.q1, "任務一・急救觀察題（單選）",
+      "如果你在操場、走廊或教室外，看到有人躺在地上，發現他出現『哪幾種狀態』時，代表他可能發生危險，必須立刻跑去找大人幫忙？",
+      [
+        "只是趴著打瞌睡，聽到下課鐘聲就會自己起身",
+        "突然倒下、怎麼叫都叫不醒，或沒有正常呼吸、身體抽搐或大量流血",
+        "拿著水壺在旁邊休息，看起來很想喝水",
+        "坐在地上翻看漫畫書，覺得有點無聊"
+      ], 1,
+      "當發現有人突然倒下、沒有意識（叫不醒）、沒有正常呼吸，或出現抽搐、大量流血等異常狀態時，可能是突發急症或嚴重意外，必須立刻跑去找老師、護理師等大人求救，必要時請大人協助取用 AED 急救。",
+      () => { p.q1 = true; render(); }) +
+    (p.q1 ? renderFillBlank("q2", p.q2, "任務二・器官小常識（填空題）",
+      "當一個人『叫不醒、也沒有呼吸』的時候，代表他身體裡哪一個最重要的器官可能停止工作了？",
+      ["心臟"], "請輸入兩個字...", "提示：在我們胸口噗通噗通跳動的重要器官（兩個字）！",
+      () => { p.q2 = true; playTone("win"); render(); }
+    ) : "") +
+    (done ? renderNextClue("往西南方向走約40公尺，有一座竹編建築，請前往這個地方。", "第三關") : "");
+}
+render();
+
+</script>
+</body>
+</html>
